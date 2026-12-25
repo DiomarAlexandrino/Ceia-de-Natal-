@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Grande Ceia de Natal — Experiência 3D</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; overflow:hidden; background:#090d18; color:#fff; font-family: Georgia, "Times New Roman", serif; }
+  canvas { display:block; }
+  #hud { position:fixed; inset:0; pointer-events:none; }
+  .top { position:absolute; top:18px; left:50%; transform:translateX(-50%); text-align:center; width:min(92vw,700px); text-shadow:0 2px 12px #000; }
+  .top h1 { margin:0; color:#f5d58b; font-size:clamp(20px,3vw,34px); letter-spacing:.08em; font-weight:normal; }
+  .top p { margin:6px 0 0; color:#e8d9b5; font:12px Arial,sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+  #crosshair { position:absolute; left:50%; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border:1px solid #f5d58b99; border-radius:50%; box-shadow:0 0 6px #000; }
+  .panel { position:absolute; left:18px; bottom:18px; max-width:330px; padding:14px 16px; border:1px solid #c9a65a88; border-radius:12px; background:#101522d9; box-shadow:0 10px 40px #0008; font:13px/1.5 Arial,sans-serif; }
+  .panel strong { color:#f5d58b; }
+  #hint { position:absolute; right:18px; bottom:18px; max-width:290px; padding:12px 15px; border-radius:10px; background:#101522d9; border:1px solid #c9a65a88; font:12px/1.6 Arial,sans-serif; text-align:right; }
+  #toast { position:absolute; left:50%; bottom:110px; transform:translateX(-50%); padding:12px 18px; background:#111827ee; border:1px solid #e5c477; border-radius:10px; color:#ffe6a9; opacity:0; transition:opacity .25s; font:14px Arial,sans-serif; text-align:center; max-width:90vw; }
+  #start { position:fixed; inset:0; display:grid; place-items:center; background:radial-gradient(ellipse at center,#263047dd,#080b13f5); z-index:5; }
+  .intro { width:min(90vw,560px); padding:34px; text-align:center; border:1px solid #d2b36d99; border-radius:18px; background:linear-gradient(145deg,#1a2233f2,#0c111cf2); box-shadow:0 20px 80px #000b; }
+  .intro h2 { color:#f5d58b; font-size:clamp(25px,5vw,42px); font-weight:normal; margin:0 0 10px; }
+  .intro p { color:#e6dcc5; line-height:1.6; font:14px/1.7 Arial,sans-serif; }
+  button { cursor:pointer; border:1px solid #f0d18a; background:linear-gradient(#d9b96e,#9d7131); color:#201708; border-radius:30px; padding:13px 25px; font-weight:bold; letter-spacing:.06em; margin-top:10px; }
+  button:hover { filter:brightness(1.12); }
+  #mobile { display:none; position:fixed; bottom:90px; right:18px; z-index:4; gap:8px; }
+  #mobile button { margin:0; width:48px; height:48px; padding:0; border-radius:50%; font-size:20px; opacity:.85; }
+  @media (max-width:700px) { .panel { max-width:calc(100vw - 36px); bottom:14px; left:12px; font-size:11px; } #hint { display:none; } #mobile { display:flex; } }
+</style>
+</head>
+<body>
+<div id="start"><div class="intro">
+  <h2>A Grande Ceia de Natal</h2>
+  <p>Entre em um salão encantado, caminhe entre as mesas, descubra a ceia e interaja com os objetos mágicos desta noite especial.</p>
+  <p><b>Computador:</b> mouse para olhar, W A S D para caminhar, clique nos objetos para descobrir.<br><b>Celular:</b> arraste a tela para olhar e use os controles na tela para caminhar.</p>
+  <button id="enter">ENTRAR NO SALÃO</button>
+</div></div>
+<div id="hud">
+  <div class="top"><h1>A GRANDE CEIA DE NATAL</h1><p>Uma noite de encanto, luz e celebração</p></div>
+  <div id="crosshair" aria-hidden="true"></div>
+  <div class="panel"><strong>Explore o salão</strong><br>Procure os objetos iluminados e clique neles para descobrir detalhes da ceia. As velas flutuantes e a árvore guardam pequenas surpresas.</div>
+  <div id="hint">W A S D — caminhar<br>Mouse — olhar ao redor<br>Clique — interagir<br>ESC — liberar o mouse</div>
+  <div id="toast"></div>
+</div>
+<div id="mobile">
+  <button data-move="forward">↑</button>
+  <button data-move="left">←</button>
+  <button data-move="back">↓</button>
+  <button data-move="right">→</button>
+</div>
+
+<script>
+function showFatalError(title, message) {
+  const start = document.getElementById('start');
+  if (!start) return;
+  start.style.display = 'grid';
+  start.innerHTML = `<div class="intro"><h2>${title}</h2><p>${message}</p></div>`;
+}
+
+window.addEventListener('error', (event) => {
+  if (!window.THREE) {
+    showFatalError(
+      'Não foi possível carregar o 3D',
+      'Abra este arquivo no Google Chrome com internet ativa. Se estiver usando a pré-visualização do WhatsApp ou do gerenciador de arquivos, escolha “Abrir com Chrome”.'
+    );
+  } else if (event.message) {
+    console.error(event.error || event.message);
+  }
+});
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = false;
+    s.onload = () => resolve(true);
+    s.onerror = () => reject(new Error('Falha ao carregar ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureThree() {
+  if (window.THREE) return;
+  const cdns = [
+    'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+    'https://unpkg.com/three@0.128.0/build/three.min.js'
+  ];
+  for (const url of cdns) {
+    try {
+      await loadScript(url);
+      if (window.THREE) return;
+    } catch (_) {}
+  }
+  showFatalError(
+    'Não foi possível carregar o 3D',
+    'Abra este arquivo no Google Chrome com internet ativa. Se estiver usando a pré-visualização do WhatsApp ou do gerenciador de arquivos, escolha “Abrir com Chrome”.'
+  );
+  throw new Error('Three.js não carregou');
+}
+
+(async function initApp() {
+  await ensureThree();
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x090e1a);
+  scene.fog = new THREE.FogExp2(0x090e1a, 0.012);
+
+  const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 180);
+  camera.position.set(0, 2.0, 13);
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+  } catch (err) {
+    showFatalError(
+      'WebGL indisponível',
+      'O navegador ou dispositivo não conseguiu iniciar o contexto gráfico 3D (WebGL). Verifique a aceleração de hardware no Chrome.'
+    );
+    return;
+  }
+
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  document.body.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0x9bb7e8, 0x2b1720, 1.15));
+  const warm = new THREE.PointLight(0xffc56b, 2.8, 55); warm.position.set(0, 8, 0); scene.add(warm);
+  const chandelier = new THREE.PointLight(0xffd48a, 2.2, 32); chandelier.position.set(0, 7, -8); scene.add(chandelier);
+
+  const mat = (color, roughness = 0.75, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  const stone = mat(0x34394a), darkStone = mat(0x202637), wood = mat(0x56351f), woodTop = mat(0x80512b),
+        gold = mat(0xd3a94e, 0.3, 0.72), red = mat(0x7d1726), green = mat(0x174b38), cream = mat(0xf0dfbd), silver = mat(0xc4ccd5, 0.25, 0.8);
+
+  function box(w, h, d, material, x, y, z, parent = scene) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+  }
+  function cylinder(rt, rb, h, material, x, y, z, parent = scene, seg = 16) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), material);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+  }
+
+  // Floor and vaulted-feeling hall
+  box(34, 0.5, 48, mat(0x252a37), 0, -0.35, -8);
+  for (const x of [-16, 16]) box(0.6, 15, 48, stone, x, 7, -8);
+  box(34, 0.6, 48, darkStone, 0, 14.8, -8);
+  for (const z of [-29, -21, -13, -5, 3, 11]) {
+    for (const x of [-13, 13]) {
+      cylinder(0.65, 0.85, 14, stone, x, 7, z);
+      box(1.8, 0.55, 1.8, gold, x, 13.7, z);
+      box(1.7, 0.35, 1.7, stone, x, 14.15, z);
+    }
+    const beam = box(27, 0.42, 0.5, stone, 0, 13.7, z);
+    beam.rotation.z = 0.03;
+  }
+  for (const z of [-30, -20, -10, 0, 10]) {
+    const arch = new THREE.Mesh(new THREE.TorusGeometry(8.6, 0.25, 8, 40, Math.PI), gold);
+    arch.rotation.z = Math.PI; arch.position.set(0, 7, z); arch.scale.set(1.55, 1, 1); scene.add(arch);
+  }
+
+  // Back stained-glass windows
+  for (const x of [-10, -5, 0, 5, 10]) {
+    box(2.5, 6, 0.22, mat(0x182c48, 0.25), x, 7, -31);
+    box(2.25, 5.7, 0.12, mat(x % 2 ? 0x4a263d : 0x1c4660, 0.25), x, 7, -30.82);
+    box(0.12, 6, 0.2, gold, x, 7, -30.65);
+    box(2.5, 0.12, 0.2, gold, x, 7, -30.65);
+  }
+
+  // Main long banquet tables
+  const interactables = [];
+  function mark(mesh, title, description) {
+    mesh.userData = { title, description };
+    interactables.push(mesh);
+    return mesh;
+  }
+  function makeTable(z, length = 22) {
+    box(length, 0.32, 2.5, woodTop, 0, 1.55, z);
+    for (const x of [-length / 2 + 1, length / 2 - 1]) {
+      for (const zz of [z - 0.85, z + 0.85]) box(0.22, 1.5, 0.22, wood, x, 0.72, zz);
+    }
+    box(length - 0.5, 0.035, 0.72, red, 0, 1.73, z);
+    for (const side of [-1, 1]) {
+      box(length, 0.35, 0.72, wood, 0, 0.83, z + side * 2.25);
+      for (const x of [-length / 2 + 1, length / 2 - 1]) box(0.18, 0.8, 0.18, wood, x, 0.4, z + side * 2.25);
+    }
+  }
+  makeTable(-2, 23); makeTable(-12, 23); makeTable(8, 20);
+
+  function plate(x, y, z) {
+    const p = cylinder(0.12, 0.43, 0.055, silver, x, y, z, scene, 32);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.035, 8, 32), gold);
+    rim.rotation.x = Math.PI / 2; rim.position.set(x, y + 0.05, z); scene.add(rim);
+    mark(p, 'Prato da ceia', 'Um prato preparado para compartilhar a alegria desta noite.');
+  }
+  function food(x, z, type) {
+    let obj;
+    if (type === 'roast') {
+      obj = new THREE.Mesh(new THREE.SphereGeometry(0.48, 20, 14), mat(0x9a4a22));
+      obj.scale.set(1.45, 0.65, 0.85);
+    } else if (type === 'bread') {
+      obj = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), mat(0xc88b3f));
+      obj.scale.set(1.25, 0.65, 0.8);
+    } else if (type === 'fruit') {
+      obj = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), mat(0xb51e32));
+    } else {
+      obj = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.35, 0.35, 24), mat(0x6c2742));
+    }
+    obj.position.set(x, 2.05, z); obj.castShadow = true; obj.receiveShadow = true; scene.add(obj);
+    mark(
+      obj,
+      type === 'roast' ? 'Assado festivo' : type === 'bread' ? 'Pão artesanal' : type === 'fruit' ? 'Frutas de Natal' : 'Doce especial',
+      type === 'roast'
+        ? 'O prato principal da grande ceia, servido para reunir todos à mesa.'
+        : type === 'bread'
+        ? 'Pão dourado, símbolo de partilha e abundância.'
+        : type === 'fruit'
+        ? 'Frutas coloridas decoram a mesa e trazem frescor à celebração.'
+        : 'Uma sobremesa preparada para adoçar a noite de Natal.'
+    );
+  }
+  for (const z of [-2, -12, 8]) {
+    for (const x of [-9, -6, -3, 0, 3, 6, 9]) {
+      plate(x, 1.93, z - 0.55);
+      food(x + (Math.random() - 0.5) * 0.5, z + 0.2, ['roast', 'bread', 'fruit', 'sweet'][Math.floor(Math.random() * 4)]);
+      const cup = cylinder(0.13, 0.08, 0.38, gold, x + 0.65, 2.1, z - 0.55, scene, 12);
+      mark(cup, 'Taça dourada', 'Uma taça ornamentada para o brinde de Natal.');
+    }
+  }
+
+  // Candlesticks on tables and floating candles
+  const candleLights = [];
+  function candle(x, y, z, floating = false) {
+    const holder = cylinder(0.12, 0.18, 0.25, gold, x, y, z);
+    cylinder(0.065, 0.065, 0.62, cream, x, y + 0.4, z);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 10), new THREE.MeshBasicMaterial({ color: 0xffbd55 }));
+    flame.scale.set(0.7, 1.7, 0.7); flame.position.set(x, y + 0.78, z); scene.add(flame);
+    const light = new THREE.PointLight(0xffb84d, floating ? 1.1 : 0.55, floating ? 8 : 4);
+    light.position.set(x, y + 0.9, z); scene.add(light);
+    candleLights.push({ flame, light, base: light.intensity, baseY: y, floating });
+    if (floating) mark(flame, 'Vela flutuante', 'Uma pequena chama encantada ilumina o salão sem precisar de suporte.');
+    else mark(holder, 'Castiçal', 'Um castiçal dourado ilumina os pratos da ceia.');
+  }
+  for (const z of [-2, -12, 8]) for (const x of [-8, -2, 4, 8]) candle(x, 1.95, z + 0.8);
+  for (let i = 0; i < 28; i++) candle((Math.random() - 0.5) * 25, 7 + Math.random() * 4, -27 + Math.random() * 35, true);
+
+  // Christmas tree (grouped so mark(tree, ...) works cleanly)
+  const tree = new THREE.Group();
+  const treeX = 11.8, treeZ = -24;
+  cylinder(0.35, 0.5, 1.2, wood, treeX, 0.6, treeZ, tree);
+  for (let i = 0; i < 5; i++) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(2.4 - i * 0.34, 3.4, 12), green);
+    cone.position.set(treeX, 2.2 + i * 1.25, treeZ); cone.castShadow = true; tree.add(cone);
+  }
+  scene.add(tree);
+  mark(tree, 'Árvore de Natal', 'Uma árvore decorada com luzes, bolas coloridas e uma estrela dourada.');
+
+  const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.55), gold);
+  star.position.set(treeX, 9.2, treeZ); scene.add(star);
+  mark(star, 'Estrela de Natal', 'A estrela no alto da árvore representa esperança e luz.');
+
+  for (let i = 0; i < 35; i++) {
+    const y = 1.5 + Math.random() * 6.7, a = Math.random() * Math.PI * 2, r = (9.2 - y) * 0.31;
+    const orb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 10), mat([0xffd36b, 0xc52d43, 0x4d9d75, 0xd8e6f5][i % 4], 0.25, 0.2));
+    orb.position.set(treeX + Math.cos(a) * r, y, treeZ + Math.sin(a) * r); scene.add(orb);
+    const l = new THREE.PointLight(0xffd47a, 0.22, 2); l.position.copy(orb.position); scene.add(l);
+  }
+
+  // Fireplace
+  box(5, 5, 0.8, stone, -11, 2.5, -29);
+  box(3.3, 3.2, 0.15, mat(0x100b0b), -11, 2, -28.5);
+  const fire = new THREE.PointLight(0xff6b24, 2.5, 13); fire.position.set(-11, 1.7, -26.8); scene.add(fire);
+  for (let i = 0; i < 3; i++) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.5, 8), new THREE.MeshBasicMaterial({ color: i === 1 ? 0xffd45c : 0xff702b }));
+    f.position.set(-11 + (i - 1) * 0.4, 1.4, -28.2); scene.add(f);
+  }
+  const mantel = box(5.6, 0.35, 1.1, woodTop, -11, 5.1, -28.8);
+  mark(mantel, 'Lareira', 'O fogo crepitante aquece o grande salão nesta noite de inverno.');
+
+  // Decorative banners
+  for (const x of [-15, 15]) for (const z of [-22, -8, 6]) {
+    box(0.08, 4, 0.05, gold, x, 9, z);
+    const cloth = box(1.8, 3, 0.12, red, x + (x < 0 ? 0.9 : -0.9), 8.6, z);
+    mark(cloth, 'Estandarte festivo', 'Um estandarte medieval ornamenta as paredes do salão.');
+  }
+
+  // Snow outside windows
+  const snowGeo = new THREE.BufferGeometry(), snowPos = [];
+  for (let i = 0; i < 700; i++) snowPos.push((Math.random() - 0.5) * 45, Math.random() * 18 - 1, -32 - Math.random() * 5);
+  snowGeo.setAttribute('position', new THREE.Float32BufferAttribute(snowPos, 3));
+  const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xdceaff, size: 0.075, transparent: true, opacity: 0.8 }));
+  scene.add(snow);
+
+  // Controls
+  let yaw = 0, pitch = 0, locked = false, dragging = false, lastX = 0, lastY = 0;
+  const keys = {};
+  renderer.domElement.addEventListener('click', () => {
+    if (!locked && innerWidth > 700 && document.getElementById('start').style.display === 'none') {
+      renderer.domElement.requestPointerLock?.();
+    }
+  });
+  document.addEventListener('pointerlockchange', () => {
+    locked = document.pointerLockElement === renderer.domElement;
+  });
+  document.addEventListener('mousemove', (e) => {
+    if (locked) {
+      yaw -= e.movementX * 0.0022;
+      pitch -= e.movementY * 0.0022;
+      pitch = Math.max(-1.1, Math.min(1.1, pitch));
+    }
+  });
+  renderer.domElement.addEventListener('pointerdown', (e) => {
+    if (innerWidth <= 700) { dragging = true; lastX = e.clientX; lastY = e.clientY; }
+  });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (dragging) {
+      yaw -= (e.clientX - lastX) * 0.005;
+      pitch -= (e.clientY - lastY) * 0.004;
+      pitch = Math.max(-1.1, Math.min(1.1, pitch));
+      lastX = e.clientX; lastY = e.clientY;
+    }
+  });
+  window.addEventListener('keydown', (e) => { keys[e.key.toLowerCase()] = true; if (e.key === 'Escape') locked = false; });
+  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+  document.querySelectorAll('#mobile button').forEach((b) => {
+    const k = { forward: 'w', back: 's', left: 'a', right: 'd' }[b.dataset.move];
+    b.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => { keys[k] = false; }));
+  });
+
+  const raycaster = new THREE.Raycaster(), center = new THREE.Vector2(0, 0);
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function notify(title, desc) {
+    toast.innerHTML = '<b>' + title + '</b><br>' + desc;
+    toast.style.opacity = 1;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.style.opacity = 0; }, 3800);
+  }
+  window.addEventListener('click', (e) => {
+    if (e.target.closest && e.target.closest('button')) return;
+    if (document.getElementById('start').style.display !== 'none') return;
+    raycaster.setFromCamera(center, camera);
+    const hits = raycaster.intersectObjects(interactables, true);
+    if (hits.length) {
+      let o = hits[0].object;
+      while (o && !o.userData.title) o = o.parent;
+      if (o?.userData.title) notify(o.userData.title, o.userData.description);
+    }
+  });
+
+  document.getElementById('enter').addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('start').style.display = 'none';
+    notify('Bem-vindo à ceia!', 'Explore o salão. No computador, clique na cena para ativar o mouse; use W A S D para caminhar.');
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+    camera.rotation.order = 'YXZ';
+    camera.rotation.set(pitch, yaw, 0);
+
+    const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+    const speed = keys.shift ? 0.16 : 0.095;
+    if (keys.w || keys.arrowup) camera.position.addScaledVector(forward, speed);
+    if (keys.s || keys.arrowdown) camera.position.addScaledVector(forward, -speed);
+    if (keys.a || keys.arrowleft) camera.position.addScaledVector(right, -speed);
+    if (keys.d || keys.arrowright) camera.position.addScaledVector(right, speed);
+
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -14.5, 14.5);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -30, 13);
+    camera.position.y = 2;
+
+    candleLights.forEach((c, i) => {
+      const flicker = 1 + Math.sin(t * 5 + i * 2) * 0.12 + Math.sin(t * 11 + i) * 0.05;
+      c.light.intensity = c.base * flicker;
+      c.flame.scale.y = 1.7 * flicker;
+      if (c.floating) {
+        const offset = Math.sin(t * 1.4 + i) * 0.18;
+        c.flame.position.y = c.baseY + 0.78 + offset;
+        c.light.position.y = c.baseY + 0.9 + offset;
+      }
+    });
+
+    fire.intensity = 2.2 + Math.sin(t * 9) * 0.35;
+    star.rotation.y = t * 0.5;
+    star.rotation.z = Math.sin(t) * 0.12;
+
+    const p = snow.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let y = p.getY(i) - 0.025;
+      if (y < -0.5) y = 17;
+      p.setY(i, y);
+    }
+    p.needsUpdate = true;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+})();
+</script>
+</body>
+</html>
