@@ -90,6 +90,8 @@ canvas{width:100%;border-radius:50%;touch-action:none;cursor:grab;display:block;
       <div class="acoes">
         <label class="btn" for="arq">📸 Tirar foto</label>
         <input id="arq" type="file" accept="image/*" capture="user" hidden>
+        <label class="btn" for="galeria">🖼️ Escolher da galeria</label>
+        <input id="galeria" type="file" accept="image/*" hidden>
         <button id="pendurar" disabled>Pendurar na árvore</button>
         <button id="abrirExcluir">🗑️ Excluir foto</button>
       </div>
@@ -172,7 +174,7 @@ function atualizar(){
 }
 desenhar();
 
-$('arq').onchange=e=>{
+$('arq').onchange=$('galeria').onchange=e=>{
   const f=e.target.files[0];if(!f)return;
   const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{
