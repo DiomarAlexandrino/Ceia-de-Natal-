@@ -91,7 +91,9 @@ canvas{width:100%;border-radius:50%;touch-action:none;cursor:grab;display:block;
         <label class="btn" for="arq">📸 Tirar foto</label>
         <input id="arq" type="file" accept="image/*" capture="user" hidden>
         <button id="pendurar" disabled>Pendurar na árvore</button>
+        <button id="abrirExcluir">🗑️ Excluir foto</button>
       </div>
+      <p id="meuid" role="status" hidden style="margin-top:8px;padding:8px;border-radius:8px;background:#06122bcc">ID da sua foto: <b id="idtexto" style="font-size:1.4rem;letter-spacing:2px;color:#02dbff;user-select:all"></b><br>Anote! Você precisa dele para excluir a foto.</p>
       <p id="info" role="status"></p>
     </div>
   </section>
@@ -109,6 +111,14 @@ canvas{width:100%;border-radius:50%;touch-action:none;cursor:grab;display:block;
 <div id="entrar" hidden role="dialog" aria-label="Entrar" style="position:fixed;inset:0;z-index:200;background:#06122bf2;display:flex;align-items:center;justify-content:center;padding:16px">
   <form id="form" style="max-width:300px"><p style="margin-bottom:10px">Digite o código do time. Sua foto ficará visível para quem tiver o código.</p>
   <input id="cod" type="password" required aria-label="Código do time" style="padding:10px;border-radius:8px;border:0;width:100%;margin-bottom:10px"><button>Entrar</button><p id="erro" role="alert"></p></form>
+</div>
+<div id="excluir" hidden role="dialog" aria-label="Excluir foto" style="position:fixed;inset:0;z-index:160;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="formExcluir" style="background:#12304f;padding:20px;border-radius:14px;max-width:300px;width:100%">
+    <p style="margin-bottom:10px">Digite o ID da sua foto</p>
+    <input id="idExcluir" required maxlength="6" autocomplete="off" aria-label="ID da foto" style="width:100%;padding:10px;border-radius:8px;border:0;text-align:center;text-transform:uppercase;font-size:1.3rem;margin-bottom:10px">
+    <button>Excluir</button> <button type="button" id="cancelarExcluir">Fechar</button>
+    <p id="resultado" role="status" style="margin-top:8px"></p>
+  </form>
 </div>
 <div id="grande" hidden role="dialog" aria-label="Foto ampliada">
   <p id="aviso" role="alert"></p>
@@ -137,6 +147,9 @@ function vagaLivre(){
   });
   return melhor;
 }
+let meuId='';
+// ID aleatório de 6 caracteres, sem letras e números parecidos (0/O, 1/I)
+const novoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');
 let pessoa=null, zoom=1, px=0, py=0, arrasto=null;
 
 function desenhar(){
@@ -164,6 +177,7 @@ $('arq').onchange=e=>{
   const url=URL.createObjectURL(f),img=new Image();
   img.onload=()=>{
     pessoa=img;zoom=1;px=0;
+    meuId=novoId();$('idtexto').textContent=meuId;$('meuid').hidden=false;
     // em fotos em pé o rosto costuma ficar na parte de cima
     py=Math.max(0,200*img.height/img.width-200)*.2;
     const z=$('zoomr');z.min=Math.min(img.width,img.height)/Math.max(img.width,img.height);z.max=3;z.value=1;
@@ -232,11 +246,23 @@ $('pendurar').onclick=async()=>{
     for(let tentativa=0;;tentativa++){
       const v=vagaLivre();
       if(v<0)throw new Error('Árvore cheia!');
-      try{await api('',{method:'POST',body:JSON.stringify({v,src:atual})});fotos.push({v,src:atual,etag:''});break}
+      try{await api('',{method:'POST',body:JSON.stringify({v,src:atual,id:meuId})});fotos.push({v,src:atual,etag:''});break}
       catch(e){if(e.status!==409||tentativa>4)throw e;await sincronizar()} // alguém pegou a vaga: tenta outra
     }
-    $('info').textContent='Salva na árvore do time! 🎄';pausa=Date.now()+5000;mostrar();sincronizar();
+    $('info').textContent=`Salva na árvore do time! 🎄 ID: ${meuId}`;pausa=Date.now()+5000;mostrar();sincronizar();
   }catch(e){$('info').textContent='Não salvou: '+e.message;$('pendurar').disabled=false}
+};
+$('abrirExcluir').onclick=()=>{
+  if(!codigo){$('entrar').hidden=false;return}
+  $('resultado').textContent='';$('excluir').hidden=false;$('idExcluir').focus();
+};
+$('cancelarExcluir').onclick=()=>$('excluir').hidden=true;
+$('formExcluir').onsubmit=async e=>{
+  e.preventDefault();$('resultado').textContent='Excluindo…';
+  try{
+    const {v}=await api('?id='+encodeURIComponent($('idExcluir').value.trim().toUpperCase()),{method:'DELETE'});
+    fotos=fotos.filter(f=>f.v!==v);mostrar();$('idExcluir').value='';$('resultado').textContent='Foto excluída.';
+  }catch(err){$('resultado').textContent=err.message}
 };
 $('fechar').onclick=()=>$('grande').hidden=true;
 $('tirar').onclick=async()=>{
