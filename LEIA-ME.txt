@@ -1,0 +1,16 @@
+ÁRVORE COMPARTILHADA - como publicar no Netlify
+
+Atenção: arrastar a pasta para o Netlify Drop NÃO funciona nesta versão,
+porque ela tem um servidor. Use o terminal (precisa do Node.js instalado).
+
+1. Extraia o ZIP e abra o terminal dentro da pasta natal-compartilhado.
+2. npm install
+3. npx netlify-cli login
+4. npx netlify-cli init        (escolha criar um site novo, sem Git)
+5. npx netlify-cli env:set CODIGO_TIME "escolha-um-codigo-do-time"
+   npx netlify-cli env:set CODIGO_ADMIN "outro-codigo-bem-diferente"
+6. npx netlify-cli deploy --prod
+
+Envie ao time o link e o CODIGO_TIME. Guarde o CODIGO_ADMIN:
+só ele permite tirar fotos da árvore (toque na foto > Tirar da árvore).
+Use códigos longos, difíceis de adivinhar.

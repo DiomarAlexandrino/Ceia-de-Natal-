@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Foto com o Papai Noel</title>
+<meta name="claude:search" content="Cabine de Natal: entre na barraca, tire sua foto e pendure na árvore. As fotos são comprimidas e compartilhadas com o time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#0e2338;color:#fff;text-align:center;padding:16px}
+h1{font-size:1.4rem;margin-bottom:4px}
+p{opacity:.85;font-size:.9rem}
+button,label.btn{font:600 .95rem system-ui;border:0;border-radius:999px;padding:10px 18px;background:#ffd45c;color:#2b1a00;cursor:pointer;display:inline-block}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+body{min-height:100vh;background:linear-gradient(#06122b,#1b3a63 65%,#3d6690) fixed;position:relative;isolation:isolate}
+#fundo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#fundo>svg{position:absolute;left:0;width:100%}
+#chao{bottom:0;height:32vh}
+#treno{top:202px;left:0;width:240px!important;animation:voar 22s linear -7s infinite}
+@keyframes voar{from{transform:translate(-260px,30px)}to{transform:translate(100vw,-20px)}}
+.neve{position:absolute;inset:-200px 0 0;background-image:radial-gradient(2px 2px at 20px 30px,#fff,#0000),radial-gradient(1.5px 1.5px at 130px 90px,#fffc,#0000),radial-gradient(2.5px 2.5px at 80px 160px,#fff9,#0000);background-size:200px 200px;animation:cair 9s linear infinite}
+@keyframes cair{to{transform:translateY(200px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}#treno{transform:translate(24px,0)}}
+h1,body>p{text-shadow:0 2px 6px #000}
+</style>
+<div id="fundo" aria-hidden="true">
+  <div class="neve"></div>
+  <svg id="treno" viewBox="0 0 240 90">
+    <path d="M70 52Q120 40 160 45" stroke="#c9a46a" fill="none"/>
+    <!-- trenó e Papai Noel -->
+    <path d="M10 45Q8 68 30 70H68Q82 68 80 50L66 56H30Q22 40 10 45Z" fill="#b51f2b"/>
+    <path d="M12 80H74Q90 78 86 66M28 70V80M62 70V80" stroke="#ffd45c" stroke-width="3" fill="none"/>
+    <circle cx="24" cy="38" r="12" fill="#7a4a24"/>
+    <path d="M32 56Q34 30 50 30Q66 34 62 56Z" fill="#c8262f"/>
+    <circle cx="49" cy="24" r="9" fill="#f2c3a0"/><path d="M40 26Q42 45 50 44Q60 42 58 26Q50 34 40 26Z" fill="#fff"/>
+    <path d="M39 20Q46 2 64 16L58 22Q48 14 39 20Z" fill="#c8262f"/><circle cx="65" cy="16" r="4" fill="#fff"/>
+    <!-- renas -->
+    <g id="rena" fill="#9b6b3f" stroke="#9b6b3f">
+      <ellipse cx="128" cy="50" rx="17" ry="9"/><path d="M139 46L148 32" stroke-width="7"/><ellipse cx="152" cy="30" rx="8" ry="5"/>
+      <path d="M118 55L106 68M124 57L120 72M135 56L146 68M140 53L156 61" stroke-width="3" fill="none"/>
+      <path d="M149 26L144 12M147 19L139 16M152 26L157 11M155 18L163 16" stroke="#e8d3ae" stroke-width="2" fill="none"/>
+    </g>
+    <use href="#rena" x="62" y="-8"/><circle cx="222" cy="22" r="3" fill="#ff3b30"/>
+  </svg>
+  <svg id="chao" viewBox="0 0 800 200" preserveAspectRatio="none">
+    <path d="M0 90Q180 20 380 100T800 70V200H0Z" fill="#9fbcda"/>
+    <path d="M0 140Q220 90 450 150T800 130V200H0Z" fill="#e8f2fb"/>
+    <g fill="#12402f"><path d="M40 130l22-70 22 70zM80 140l16-50 16 50zM700 135l24-78 24 78zM750 145l15-48 15 48z"/></g>
+  </svg>
+</div>
+<style>
+#feliz{display:inline-block;margin:0 auto 12px;padding:10px 32px;border-radius:999px;background:#02dbff;border:4px solid #0c141b;box-shadow:0 0 24px #02dbff88;color:#0c141b;font:800 clamp(2rem,9vw,3.2rem)/1.1 system-ui,sans-serif;text-shadow:2px 2px 0 #fff}
+</style>
+<div id="feliz">Feliz Natal!</div>
+<div style="width:fit-content;margin:0 auto 12px;padding:6px 18px;border-radius:999px;background:#0c141b;border:2px solid #02dbff;color:#02dbff;font-weight:700;font-size:1.1rem">Time do Suporte TOTVS</div>
+<h1>🎄 Foto com o Papai Noel</h1>
+<p>Entre na barraca, tire a foto e pendure na árvore.</p>
+
+<style>
+main{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:24px;margin-top:104px}
+.barraca{width:280px;background:#7a4a24;border-radius:12px;overflow:hidden}
+.toldo{height:44px;background:repeating-linear-gradient(90deg,#c8262f 0 28px,#fff 28px 56px);border-radius:0 0 50% 50%/0 0 30% 30%}
+.dentro{padding:12px}
+canvas{width:100%;border-radius:50%;touch-action:none;cursor:grab;display:block;background:#8fc3e8}
+.acoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#ajuste{display:block;font-size:.85rem;margin-top:8px}#ajuste input{vertical-align:middle}
+#info{margin-top:8px;min-height:1.3em}
+.palco{width:min(600px,100%)}
+.arvore{position:relative;width:100%;aspect-ratio:320/420;touch-action:pan-y;cursor:grab;user-select:none;isolation:isolate}
+#pinheiro{background:none;border-radius:0;position:absolute;inset:0;width:100%;height:100%}
+.foto{position:absolute;width:6.9%;aspect-ratio:1;padding:.4%;border:0;border-radius:50%;background:linear-gradient(135deg,#fff3b0,#e9a822 45%,#8a5a0a);cursor:pointer;transform:translate(-50%,-50%);box-shadow:0 2px 6px #0009}
+.foto::before{content:"";position:absolute;left:39%;top:-12%;width:22%;height:14%;border-radius:2px 2px 0 0;background:#e9c46a}
+.foto::after{content:"";position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff7,#fff0 35%)}
+.foto img{display:block;width:100%;height:100%;border:1px solid #ffffff26;border-radius:50%;object-fit:cover}
+#grande{z-index:150!important;position:fixed;inset:0;background:#000c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+#grande img{width:min(80vw,300px);border:8px solid #fff}
+</style>
+<main>
+  <section class="barraca" aria-label="Barraca de fotos">
+    <div class="toldo"></div>
+    <div class="dentro">
+      <canvas id="c" width="200" height="200" aria-label="Sua foto: arraste para centralizar o rosto"></canvas>
+      <label id="ajuste" hidden>Arraste a foto para deixar o rosto no círculo<br>Tamanho <input id="zoomr" type="range" step="0.01" aria-label="Tamanho da foto"></label>
+      <div class="acoes">
+        <label class="btn" for="arq">📸 Tirar foto</label>
+        <input id="arq" type="file" accept="image/*" capture="user" hidden>
+        <button id="pendurar" disabled>Pendurar na árvore</button>
+      </div>
+      <p id="info" role="status"></p>
+    </div>
+  </section>
+
+  <div class="palco">
+  <section class="arvore" id="arvore" aria-label="Árvore de Natal">
+    <canvas id="pinheiro" width="320" height="420" aria-hidden="true"></canvas>
+  </section>
+  <div class="acoes"><button id="esq" aria-label="Girar para a esquerda">⟲ Girar</button><button id="dir" aria-label="Girar para a direita">Girar ⟳</button></div>
+  <p id="total" style="width:fit-content;margin:8px auto 0;padding:3px 10px;border-radius:999px;background:#06122bcc"></p>
+  </div>
+</main>
+<p style="width:fit-content;margin:12px auto 0;padding:6px 12px;border-radius:999px;background:#06122bcc">Arraste a árvore para girar. Toque numa foto para ampliar. As fotos aparecem para todo o time.</p>
+
+<div id="entrar" hidden role="dialog" aria-label="Entrar" style="position:fixed;inset:0;z-index:200;background:#06122bf2;display:flex;align-items:center;justify-content:center;padding:16px">
+  <form id="form" style="max-width:300px"><p style="margin-bottom:10px">Digite o código do time. Sua foto ficará visível para quem tiver o código.</p>
+  <input id="cod" type="password" required aria-label="Código do time" style="padding:10px;border-radius:8px;border:0;width:100%;margin-bottom:10px"><button>Entrar</button><p id="erro" role="alert"></p></form>
+</div>
+<div id="grande" hidden role="dialog" aria-label="Foto ampliada">
+  <p id="aviso" role="alert"></p>
+  <img id="zoom" alt="Foto ampliada">
+  <div class="acoes"><a id="baixar" download="foto-natal.jpg" style="padding:10px 18px;border-radius:999px;background:#02dbff;color:#0c141b;font-weight:600;text-decoration:none">Salvar no aparelho</a><input id="adm" type="password" placeholder="Código de administrador" aria-label="Código de administrador" style="padding:8px;border-radius:8px;border:0"><button id="tirar">Tirar da árvore</button><button id="fechar">Fechar</button></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id), c=$('c'), x=c.getContext('2d');
+// Vagas em volta do cone da árvore: ângulo (a), altura (y) e raio (r)
+const raio=y=>8+(y-42)/326*142;
+const vagas=[];
+for(let y=80,f=0;y<=344;y+=24,f++){
+  const n=Math.floor(2*Math.PI*raio(y)/27);
+  for(let i=0;i<n;i++)vagas.push({a:(i+(f%2)/2)*2*Math.PI/n,y,r:raio(y)+4});
+}
+let fotos=[], atual=null, aberta=-1, giro=0;
+// a foto nova vai para a vaga livre mais de frente para quem está olhando
+function vagaLivre(){
+  const usadas=new Set(fotos.map(f=>f.v));
+  let melhor=-1,nota=-1e9;
+  vagas.forEach((p,i)=>{
+    if(usadas.has(i))return;
+    const n=Math.cos(p.a+giro)*300-Math.abs(p.y-220);
+    if(n>nota){nota=n;melhor=i}
+  });
+  return melhor;
+}
+let pessoa=null, zoom=1, px=0, py=0, arrasto=null;
+
+function desenhar(){
+  x.fillStyle='#8fc3e8';x.fillRect(0,0,200,200);
+  if(pessoa){
+    const e=Math.max(200/pessoa.width,200/pessoa.height)*zoom, w=pessoa.width*e, h=pessoa.height*e;
+    // impede que a foto saia do quadro
+    const lx=Math.abs(w-200)/2, ly=Math.abs(h-200)/2;
+    px=Math.max(-lx,Math.min(lx,px));py=Math.max(-ly,Math.min(ly,py));
+    x.drawImage(pessoa,(200-w)/2+px,(200-h)/2+py,w,h);
+  }else{
+    x.fillStyle='#ffffff99';x.beginPath();x.arc(100,80,36,0,7);x.fill();
+    x.beginPath();x.ellipse(100,205,70,80,0,Math.PI,0);x.fill();
+  }
+}
+function atualizar(){
+  desenhar();
+  atual=c.toDataURL('image/jpeg',.6); // 200x200 em JPEG: poucos KB
+  $('info').textContent=`Foto pronta: cerca de ${Math.round(atual.length*.75/1024)} KB`;
+}
+desenhar();
+
+$('arq').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{
+    pessoa=img;zoom=1;px=0;
+    // em fotos em pé o rosto costuma ficar na parte de cima
+    py=Math.max(0,200*img.height/img.width-200)*.2;
+    const z=$('zoomr');z.min=Math.min(img.width,img.height)/Math.max(img.width,img.height);z.max=3;z.value=1;
+    atualizar();
+    URL.revokeObjectURL(url);
+    $('pendurar').disabled=false;$('ajuste').hidden=false;
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);$('info').textContent='Não consegui abrir essa imagem. Tente uma JPG ou PNG.'};
+  img.src=url;e.target.value='';
+};
+$('zoomr').oninput=e=>{zoom=+e.target.value;atualizar()};
+c.onpointerdown=e=>{if(pessoa){arrasto=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)}};
+c.onpointermove=e=>{
+  if(!arrasto)return;
+  const k=200/c.clientWidth;
+  px+=(e.clientX-arrasto[0])*k;py+=(e.clientY-arrasto[1])*k;
+  arrasto=[e.clientX,e.clientY];atualizar();
+};
+c.onpointerup=c.onpointercancel=()=>arrasto=null;
+
+function mostrar(){
+  document.querySelectorAll('.foto').forEach(n=>n.remove());
+  fotos.forEach((f,i)=>{
+    const b=document.createElement('button'),img=new Image();
+    b.className='foto';img.src=f.src;img.alt='Foto '+(i+1);img.draggable=false;b.append(img);
+    b.vaga=vagas[f.v];
+    b.onclick=()=>{aberta=i;$('zoom').src=f.src;$('baixar').href=f.src;$('grande').hidden=false};
+    $('arvore').append(b);
+  });
+  $('total').textContent=`${fotos.length} de ${vagas.length} fotos`;
+  pintar();
+}
+const lembrar=v=>{try{localStorage.setItem('codigoTime',v)}catch(e){}};
+let codigo='';try{codigo=localStorage.getItem('codigoTime')||''}catch(e){}
+async function api(caminho='',opcoes={},cod=codigo){
+  const res=await fetch('/api/fotos'+caminho,{...opcoes,headers:{'x-codigo':encodeURIComponent(cod),'content-type':'application/json'}});
+  const dados=await res.json().catch(()=>({erro:'Servidor indisponível.'}));
+  if(!res.ok)throw Object.assign(new Error(dados.erro||'Erro no servidor.'),{status:res.status});
+  return dados;
+}
+// busca só as fotos novas ou alteradas
+let buscando=false;
+async function sincronizar(){
+  if(buscando||!codigo)return;buscando=true;
+  try{
+    const lista=await api();
+    const antigas=new Map(fotos.map(f=>[f.v,f]));
+    const novas=await Promise.all(lista.filter(i=>vagas[i.v]).map(async i=>{
+      const a=antigas.get(i.v);
+      return a&&a.etag===i.etag?a:{v:i.v,etag:i.etag,src:(await api('?v='+i.v)).src};
+    }));
+    const marca=l=>l.map(f=>f.v+f.etag).sort().join();
+    const mudou=marca(novas)!==marca(fotos);
+    fotos=novas;$('entrar').hidden=true;
+    if(mudou)mostrar();
+  }catch(e){
+    if(e.status===401){codigo='';lembrar('');$('entrar').hidden=false}
+    $('erro').textContent=$('info').textContent=e.message;
+  }finally{buscando=false}
+}
+$('form').onsubmit=e=>{e.preventDefault();codigo=$('cod').value.trim();lembrar(codigo);$('erro').textContent='';sincronizar()};
+$('pendurar').onclick=async()=>{
+  if(!codigo){$('entrar').hidden=false;return}
+  $('pendurar').disabled=true;$('info').textContent='Salvando…';
+  try{
+    for(let tentativa=0;;tentativa++){
+      const v=vagaLivre();
+      if(v<0)throw new Error('Árvore cheia!');
+      try{await api('',{method:'POST',body:JSON.stringify({v,src:atual})});fotos.push({v,src:atual,etag:''});break}
+      catch(e){if(e.status!==409||tentativa>4)throw e;await sincronizar()} // alguém pegou a vaga: tenta outra
+    }
+    $('info').textContent='Salva na árvore do time! 🎄';pausa=Date.now()+5000;mostrar();sincronizar();
+  }catch(e){$('info').textContent='Não salvou: '+e.message;$('pendurar').disabled=false}
+};
+$('fechar').onclick=()=>$('grande').hidden=true;
+$('tirar').onclick=async()=>{
+  const f=fotos[aberta];
+  try{
+    await api('?v='+f.v,{method:'DELETE'},$('adm').value.trim());
+    fotos=fotos.filter(x=>x!==f);mostrar();$('grande').hidden=true;$('adm').value='';$('aviso').textContent='';
+  }catch(e){$('aviso').textContent=e.message}
+};
+
+// ---- Árvore em 3D: cada galho é um desenho pequeno posicionado no espaço ----
+const tela=$('pinheiro'), t=tela.getContext('2d');
+let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+function sprite(w,h,fn){const k=document.createElement('canvas');k.width=w;k.height=h;fn(k.getContext('2d'));return k}
+// 4 tons de galho: do escuro (fundo) ao claro (frente)
+const galhos=[0,1,2,3].map(n=>sprite(180,90,g=>{
+  g.lineCap='round';
+  const linha=(a,b,c,d,cor,l)=>{g.strokeStyle=cor;g.lineWidth=l;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
+  linha(4,45,160,48,'#2b2416',4);
+  for(let i=0;i<190;i++){
+    const q=r(), x=8+q*150, y=45+q*3, abre=34*(1-q*.6);
+    linha(x,y,x+8+r()*16,y+(r()-.5)*2*abre,`hsl(${135+r()*25} ${40+r()*20}% ${8+n*7+r()*14}%)`,2.2);
+  }
+  if(n>1)for(let i=0;i<5;i++){const x=70+r()*90;linha(x,32+r()*14,x+9,34+r()*14,'#eef6ffaa',3)}
+}));
+const bola=cor=>sprite(32,32,g=>{const d=g.createRadialGradient(11,11,1,16,16,16);d.addColorStop(0,'#fff');d.addColorStop(.3,cor);d.addColorStop(1,'#1a0a0a');g.fillStyle=d;g.beginPath();g.arc(16,16,15,0,7);g.fill()});
+const luz=sprite(32,32,g=>{const d=g.createRadialGradient(16,16,0,16,16,16);d.addColorStop(0,'#fff');d.addColorStop(.15,'#ffe9a0');d.addColorStop(.4,'#ffc94d55');d.addColorStop(1,'#ffc94d00');g.fillStyle=d;g.fillRect(0,0,32,32)});
+
+const pecas=[];
+for(let y=62;y<=366;y+=10){
+  const n=Math.round(5+raio(y)/11);
+  for(let i=0;i<n;i++)pecas.push({tipo:0,a:(i+r()*.7)*2*Math.PI/n,y:y+r()*8-4,r:raio(y)*(.88+r()*.18)});
+}
+const cores=['#d7263d','#e9a822','#2d7dd2','#c0c7d1'].map(bola);
+for(let i=0;i<46;i++){const y=85+r()*265;pecas.push({tipo:1,a:r()*6.283,y,r:raio(y),img:cores[i%4],d:13})}
+for(let i=0;i<110;i++){const y=60+r()*300;pecas.push({tipo:1,a:r()*6.283,y,r:raio(y)*1.02,img:luz,d:11})}
+// festão em espiral
+for(let i=0;i<260;i++){const y=90+i;pecas.push({tipo:1,a:i*.075,y,r:raio(y)+1,img:cores[1],d:3.5})}
+// presentes que giram junto, no chão
+[['#c8262f',0,95,30],['#2d7dd2',1.5,108,22],['#2f9e5b',2.9,88,34],['#8e44ad',4.4,112,26]].forEach(([cor,a,d,l])=>pecas.push({tipo:2,a,y:404-l/2,r:d,cor,l}));
+
+// projeção: (ângulo, altura, raio) -> posição na tela, com leve perspectiva
+function ponto(a,y,raioP){
+  const z=Math.cos(a+giro)*raioP, e=1+z/1100;
+  return{x:160+Math.sin(a+giro)*raioP*e,y:y+z*.13,z,e};
+}
+function pintar(){
+  const larg=$('arvore').clientWidth||320, px=Math.round(larg*Math.min(devicePixelRatio||1,2));
+  if(tela.width!==px){tela.width=px;tela.height=Math.round(px*420/320)}
+  const k=px/320;
+  t.setTransform(k,0,0,k,0,0);t.clearRect(0,0,320,420);
+  // sombra no chão
+  t.fillStyle='#0004';t.beginPath();t.ellipse(160,404,135,16,0,0,7);t.fill();
+  const tr=t.createLinearGradient(144,0,176,0);tr.addColorStop(0,'#2e1a0c');tr.addColorStop(.5,'#8a5a32');tr.addColorStop(1,'#2e1a0c');
+  const lista=pecas.map(p=>({p,q:ponto(p.a,p.y,p.r)}));
+  lista.push({tronco:1,q:{z:0}});
+  lista.sort((m,n)=>m.q.z-n.q.z);
+  for(const {p,q,tronco} of lista){
+    t.setTransform(k,0,0,k,0,0);
+    if(tronco){t.fillStyle=tr;t.fillRect(145,345,30,60)}
+    else if(p.tipo===0){
+      const o=ponto(p.a,p.y-24,p.r*.1), dx=q.x-o.x, dy=q.y-o.y;
+      const tom=Math.max(0,Math.min(3,Math.floor((Math.cos(p.a+giro)+1)*2)));
+      const comp=Math.max(Math.hypot(dx,dy)*1.12,18);
+      t.translate(o.x,o.y);t.rotate(Math.atan2(dy,dx));
+      t.drawImage(galhos[tom],0,-comp*.2-6,comp,comp*.4+12);
+    }else if(p.tipo===1){
+      const d=p.d*q.e;t.drawImage(p.img,q.x-d/2,q.y-d/2,d,d);
+    }else{
+      const l=p.l*q.e, x0=q.x-l/2, y0=q.y-l/2;
+      t.fillStyle=p.cor;t.fillRect(x0,y0,l,l);
+      t.fillStyle='#ffffff40';t.beginPath();t.moveTo(x0,y0);t.lineTo(x0+5,y0-5);t.lineTo(x0+l+5,y0-5);t.lineTo(x0+l,y0);t.fill();
+      t.fillStyle='#0005';t.beginPath();t.moveTo(x0+l,y0);t.lineTo(x0+l+5,y0-5);t.lineTo(x0+l+5,y0+l-5);t.lineTo(x0+l,y0+l);t.fill();
+      t.fillStyle='#ffd45c';t.fillRect(q.x-2,y0,4,l);t.fillRect(x0,q.y-2,l,4);
+    }
+  }
+  // estrela
+  t.setTransform(k,0,0,k,0,0);t.drawImage(luz,115,-6,90,90);t.fillStyle='#ffd45c';t.beginPath();
+  const fino=.35+.65*Math.abs(Math.cos(giro));
+  for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,d=i%2?8:20;t.lineTo(160+Math.cos(a)*d*fino,39+Math.sin(a)*d)}
+  t.fill();
+  // fotos: as de trás ficam escondidas atrás da árvore
+  for(const b of document.querySelectorAll('.foto')){
+    const v=b.vaga, f=Math.cos(v.a+giro), q=ponto(v.a,v.y,v.r);
+    b.style.display=f>.05?'':'none';
+    b.style.left=q.x/3.2+'%';b.style.top=q.y/4.2+'%';
+    b.style.zIndex=Math.round(f*100);
+    b.style.opacity=Math.min(1,(f-.05)*4);
+    b.style.transform=`translate(-50%,-50%) scale(${q.e*(.85+.15*f)}) scaleX(${.55+.45*f})`;
+  }
+  $('chao').style.transform=`translateX(${Math.sin(giro)*24}px) scale(1.08)`;
+}
+
+// ---- girar: arrastar, botões ou setas; gira sozinha quando parada ----
+const parado=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let pausa=0, puxa=null, moveu=false, antes=0;
+const area=$('arvore');
+const girar=d=>{giro+=d;pausa=Date.now()+5000;pintar()};
+area.onpointerdown=e=>{puxa={x:e.clientX,ini:e.clientX};moveu=false;pausa=Infinity};
+addEventListener('pointermove',e=>{
+  if(!puxa)return;
+  if(Math.abs(e.clientX-puxa.ini)>6)moveu=true;
+  if(moveu){giro+=(e.clientX-puxa.x)/area.clientWidth*4;pintar()}
+  puxa.x=e.clientX;
+});
+const soltar=()=>{if(puxa){puxa=null;pausa=Date.now()+4000}};
+addEventListener('pointerup',soltar);addEventListener('pointercancel',soltar);
+area.addEventListener('click',e=>{if(moveu){e.stopPropagation();moveu=false}},true);
+$('esq').onclick=()=>girar(-.6);$('dir').onclick=()=>girar(.6);
+addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'){if(e.key==='ArrowLeft')girar(-.3);if(e.key==='ArrowRight')girar(.3)}});
+addEventListener('resize',pintar);
+function quadro(agora){
+  if(agora-antes>40){ // cerca de 25 quadros por segundo, para não pesar
+    if(!parado&&!document.hidden&&Date.now()>pausa&&$('grande').hidden){giro+=.012;pintar()}
+    antes=agora;
+  }
+  requestAnimationFrame(quadro);
+}
+if(self!==top)$('baixar').hidden=true;
+mostrar();
+requestAnimationFrame(quadro);
+$('entrar').hidden=!!codigo;
+sincronizar();setInterval(()=>{if(!document.hidden&&$('grande').hidden)sincronizar()},20000);
+</script>
+</body>
+</html>
