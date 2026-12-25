@@ -10,9 +10,9 @@ const json = (dados, status = 200) =>
   Response.json(dados, { status, headers: { 'cache-control': 'no-store' } });
 
 export default async (req) => {
-  const time = process.env.CODIGO_TIME, admin = process.env.CODIGO_ADMIN;
+  const time = process.env.CODIGO_TIME?.trim(), admin = process.env.CODIGO_ADMIN?.trim();
   if (!time || !admin) return json({ erro: 'Defina CODIGO_TIME e CODIGO_ADMIN no Netlify.' }, 500);
-  const codigo = decodeURIComponent(req.headers.get('x-codigo') || '');
+  const codigo = decodeURIComponent(req.headers.get('x-codigo') || '').trim();
   if (codigo !== time && codigo !== admin) return json({ erro: 'Código incorreto.' }, 401);
 
   const fotos = getStore({ name: 'arvore', consistency: 'strong' });
